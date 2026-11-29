@@ -223,8 +223,8 @@ Since the current classifier always picks one of seven exercise categories when 
 ## Team Member Contributions
 
 - **Michael Bai:** Implemented and evaluated both classifiers, determining that the GRU model is best for the live webcam app at capturing motion. Wrote the demo on a validation sample (src/demo.py) and the Part 4 report up to but not including "Ideas for Improvement."
-- **Arnav Cherukuthota:** TODO (live webcam app).
+- **Arnav Cherukuthota: Built the live webcam app (src/live_app.py) for real-time exercise classification, which uses either model, smooths the model predictions, and provides a probability/confidence output. Wrote the "Ideas for Improvement" portion of the Part 4 report.  
 
 ## AI Attribution
 
-TODO
+AI (Claude) was used to help the authors understand the process of implementing both classifiers along with a live app. It helped Michael and Arnav brainstorm ideas (such as deciding to make the live app a pop-up window rather than its own, separate webpage) and debug errors. However, it was not used for writing any code in our project. 
