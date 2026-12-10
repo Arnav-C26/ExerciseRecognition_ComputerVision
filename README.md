@@ -255,7 +255,7 @@ Since the current classifier always picks one of seven exercise categories when 
 
 - **Michael Bai:** Implemented and evaluated both classifiers, determining that the GRU model is best for the live webcam app at capturing motion. Wrote the demo on a validation sample (src/demo.py) and the Part 4 report up to but not including "Ideas for Improvement."
 - **Arnav Cherukuthota**: Built the live webcam app (live_app.py) for real-time exercise classification, which uses either model, smooths the model predictions, and provides a probability/confidence output. Wrote the "Ideas for Improvement" portion of the Part 4 report.
-- ** DEC 9TH UPDATE, Arnav ** Implemented the MediaPipe keypoint extraction for all 886 videos, the window features with joint angles, and the shallow MLP. Did training and evaluation on the same splits and metrics as Michael's models. I also ran it once on the test split and added on to every section of the Part 4 report.
+- ** DEC 9TH UPDATE, Arnav ** Implemented the MediaPipe keypoint extraction for all 886 videos, the window features with joint angles, and the shallow MLP. Did training and evaluation on the same splits and metrics as Michael's models. I also ran it once on the test split and wrote details about my work, updating every section of the Part 4 report.
 
 ## AI Attribution
 
