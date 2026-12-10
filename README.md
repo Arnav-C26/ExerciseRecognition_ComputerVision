@@ -223,8 +223,75 @@ Since the current classifier always picks one of seven exercise categories when 
 ## Team Member Contributions
 
 - **Michael Bai:** Implemented and evaluated both classifiers, determining that the GRU model is best for the live webcam app at capturing motion. Wrote the demo on a validation sample (src/demo.py) and the Part 4 report up to but not including "Ideas for Improvement."
-- **Arnav Cherukuthota: Built the live webcam app (src/live_app.py) for real-time exercise classification, which uses either model, smooths the model predictions, and provides a probability/confidence output. Wrote the "Ideas for Improvement" portion of the Part 4 report.  
+- **Arnav Cherukuthota**: Built the live webcam app (live_app.py) for real-time exercise classification, which uses either model, smooths the model predictions, and provides a probability/confidence output. Wrote the "Ideas for Improvement" portion of the Part 4 report.  
 
 ## AI Attribution
 
 AI (Claude) was used to help the authors understand the process of implementing both classifiers along with a live app. It helped Michael and Arnav brainstorm ideas (such as deciding to make the live app a pop-up window rather than its own, separate webpage) and debug errors. However, it was not used for writing any code in our project. 
+
+# Part 5: Final Testing
+
+## Test Dataset
+
+Our test set is 14 live-app trials of Michael performing **each exercise twice (total 14)** on the live app. For each recording, the live app was freshly launched and one slow rep of the exercise was performed. This is to prevent carryover bias from previous sessions and to ensure the live app is measuring just the exercise as intended. To the best of his ability, Michael took the first number that showed up as soon as the 32 frames were read.
+
+The figures can be found in figures/unseen_test
+
+This differs from the training and validation subsets in four ways
+- **New person and room.** Training and validation come from many YouTube uploaders. This test is on one unseen person in an unseen room.
+- **Camera height.** The webcam sat on the floor, looking up at the subject for every recording except both front raises and the second pull-up and jumping jack, where it was raised to about chest height. In contrast, RepCount videos are usually filmed at around body height.
+- **No equipment.** Bench press used a plush toy instead of a barbell, and pull-ups were mimicked with no bar, and front raises were done without dumbbells. This is probably fine since the motion is the same, but real equipment would likely give higher confidence.
+- **Live webcam.** Predictions come from the live app (`live_app.py`), which only sees the last 3.2 seconds, not a whole video.
+
+This is enough to test our approach because it is the real use case (working out at home in front of a laptop), every class is covered twice, and none of it was seen in training.
+
+## Test Results
+
+For each recording, I launched the app fresh and completed the exercise while it captured its first 32 frames, so each result is the model's first guess with no carryover from the previous exercise.
+
+| Exercise | Prediction (for both) | Confidence 1 | Confidence 2 | Average |
+|---|---|---|---|---|
+| bench_pressing | bench_pressing | 51% | 87% | 69.0% |
+| front_raise | front_raise | 81% | 84% | 82.5% |
+| jump_jack | jump_jack | 100% | 74% | 87.0% |
+| pull_up | pull_up | 72% | 85% | 78.5% |
+| push_up | push_up | 98% | 94% | 96.0% |
+| situp | situp | 99% | 99% | 99.0% |
+| squat | squat | 97% | 95% | 96.0% |
+
+| Metric | Validation (GRU) | Test |
+|---|---|---|
+| Accuracy | 92.0% | 100% (14/14) |
+| Macro-F1 | 0.919 | 1.000 |
+| Average confidence (3.2 s windows) | 94% | 86.9% |
+
+Each recording is worth about 7% of the accuracy. With a small sample of just 14 tests, the model classifies every exercise correctly for an accuracy of 100%.
+
+## Performance on the Test Set
+
+Accuracy did not drop and instead rose to 100%, but **confidence fell from 94% to 86.9%**. The drop comes from two things:
+
+**1. No equipment.** Bench press (69% average), pull-up (78.5%) and front raise (82.5%) were the three lowest classes, and all three were done without equipment. DINOv2 embeds the whole scene, equipment included, so without a bench, barbell, bar, or dumbbells the model has less information.
+
+| Bench press, floor camera: 51% | Bench press, face and torso visible: 87% |
+|---|---|
+| ![Bench press test 1](figures/unseen_test/bench_pressing.jpg) | ![Bench press test 2](figures/unseen_test/bench_pressing_2.jpg) |
+
+In the first bench press, the camera sees only arms pushing a plush toward the ceiling, causing a low 51% confidence. In the second, the face and torso lying down are in frame, and confidence rose to 87%. The second rep was better as the body clearly lying on its back made up for the missing bench. I believe that the first bench press was poorly executed on my end, but still resulted in a correct guess.
+
+**2. Camera height.** Camera height seems to matter. The model learned each exercise from videos mostly filmed at around body height, so a camera on the floor changes how the body looks (new angle, more ceiling, parts of the body cut off) and makes the frames look less like what it was trained on.
+| Pull-up, floor camera: 72% | Pull-up, chest height: 85% |
+|---|---|
+| ![Pull-up test 1](figures/unseen_test/pull_up.jpg) | ![Pull-up test 2](figures/unseen_test/pull_up_2.jpg) |
+| **Jumping jack, floor camera: 100%** | **Jumping jack, chest height: 74%** |
+| ![Jumping jack test 1](figures/unseen_test/jump_jack.jpg) | ![Jumping jack test 2](figures/unseen_test/jump_jack_2.jpg) |
+
+Without a bar, a pull-up is just standing with arms overhead, which looks like the top of a jumping jack, which was the second choice in both instances. Raising the camera helped the pull-up (72% to 85%) but seems to hurt the jumping jack (100% to 74%). Overall, I could have improved on the form of the exercises, and ensured that the entirety of my body was in frame.
+
+
+Otherwise, the rest of the confidences were strong.
+Overall, this is probably because the model relies partly on the scene (equipment, background, camera angle) and not just body motion. If I used real equipment and a camera at body height the confidence would probably be higher. Also, the number of trials (14) is low, which may overstate the accuracy. Nonetheless, we believe the model holds up well on unseen data.
+
+## Team Member Contributions
+
+- **Michael Bai:** Tested the live app on himself, performing each of the 7 exercises twice (14 trials) and recording the predictions and confidences. He computed the test metrics, compared them to the validation metrics, and wrote the sections "Test Dataset", "Test Results", "Performance on the Test Set".
