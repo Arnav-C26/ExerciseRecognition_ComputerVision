@@ -167,6 +167,14 @@ python src/train_classifier.py    # logistic regression baseline -> models/basel
 python src/train_GRU.py           # GRU -> models/gru.pt (must be run after train_classifier.py)
 ```
 
+**Dec 9th Update (Arnav): MediaPipe + MLP.** Same dataset, run from the repository root. It only needs `data/LLSP` and `data/metadata.json`:
+```
+python src/keypoints_parallel.py   # MediaPipe keypoints for all 886 videos -> data/keypoints/
+python src/train_pose_mlp.py       # shallow MLP on keypoint windows -> models/pose_mlp.joblib
+```
+
+Add `--test` to `train_pose_mlp.py` to also evaluate on the test split. The trained MLP (`models/pose_mlp.joblib`) is not stored in the repository, so the two commands above recreate it. MediaPipe's pose model is downloaded automatically the first time. On macOS use `mediapipe<1`.
+
 ## Methods
 
 1. **Frame features: DINOv2** (`facebook/dinov2-small`). Every video is sampled at 10 frames per second and each frame is turned into DINOv2's 384 number CLS embedding (as in Part 3).
