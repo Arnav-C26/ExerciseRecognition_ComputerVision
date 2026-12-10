@@ -3,9 +3,9 @@
 # are fed to the model trained by train_GRU.py or train_classifier.py.
 # Usage:
 # RUN IN ROOT OF FOLDER
-# `python src/live_app.py` (webcam, GRU model)
-# `python src/live_app.py --model logreg` (webcam, logistic regression baseline)
-# `python src/live_app.py --video data/sample/stu9_64.mp4` (test on a video file instead of the webcam)
+# `python live_app.py` (webcam, GRU model)
+# `python live_app.py --model logreg` (webcam, logistic regression baseline)
+# `python live_app.py --video data/sample/stu9_64.mp4` (test on a video file instead of the webcam)
 # Keys while running: q = quit, r = reset (clear the frame buffer when you switch exercises)
 # Needs models/gru.pt (from train_GRU.py) or models/baseline_logreg.joblib (from train_classifier.py)
 
