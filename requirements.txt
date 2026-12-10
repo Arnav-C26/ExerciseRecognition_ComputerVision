@@ -8,3 +8,4 @@ mediapipe
 pillow
 joblib
 numpy
+mediapipe<1
