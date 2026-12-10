@@ -327,3 +327,4 @@ Overall, this is probably because the model relies partly on the scene (equipmen
 ## Team Member Contributions
 
 - **Michael Bai:** Tested the live app on himself, performing each of the 7 exercises twice (14 trials) and recording the predictions and confidences. He computed the test metrics, compared them to the validation metrics, and wrote the sections "Test Dataset", "Test Results", "Performance on the Test Set".
+- ** Arnav Cherukuthota: ** As discussed with Professor Czajka, I reworked part 4 (the MediaPipe and MLP) and have also updated the live webcam app as my portion for part 5. The live webcam app now allows users to toggle between two options: DINOv2 + GRU and MediaPipe + MLP. I tested the tool on myself performing pull-ups, front raises, and jumping jacks. I uploaded the demo video to figures as "webcam_demo.mov"!
