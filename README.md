@@ -192,7 +192,8 @@ Add `--test` to `train_pose_mlp.py` to also evaluate on the test split. The trai
 
 **GRU model for motion as the improved version** Since the baseline had errors in classification between exercises with the same posture but different motion (e.g bench press and sit-up), a GRU, which reads frames in order and maintains a learned memory, can be used to model motion, enabling a more complex model. We decided to train on **short random windows** for two reasons. First, if every epoch shows the model a different part of each video, overfitting will be mitigated, and the model will actually have more points to learn from as well (pretty much free data augmentation). Second, since the live webcam app only judges on the last few seconds of a video, the model used would benefit greatly being trained and judged on short clips.
 
-** (Dec 9th update, Arnav) MediaPipe keypoints.** The DINOv2 models reach about 100% training accuracy but only about 87.5 to 92% in validation accuracy, which could suggest that they may partly memorize backgrounds, lighting, and camera angles. A skeleton only contains the body, so none of that can be memorized, and joint angles relate directly to what makes the exercises different (for example, the knee bend in a squat and an elbow bend in a push up). Subtracting the hips and dividing by torso length removes position and zoom. Additionally, it results in the angles from the 3D landmarks being less dependent on the camera angle than angles measured in the image.
+** (Dec 9th update, Arnav) MediaPipe keypoints.** The DINOv2 models reach about 100% training accuracy but only about 87.5 to 92% in validation accuracy, which could suggest that they may partly memorize backgrounds, lighting, and camera angles. A skeleton only contains the body, meaning that the background and lighting can't be memorized (although the camera angle still affects it, which is one reason we also use joint angles from the 3D landmarks). Joint angles are also closely tied to how each exercise is performed, defining the trajectory and the motion of an exercise (for example, a knee bend in a squat and an elbow bend in a push-up form a majority of the exercise's motion). Subtracting the hips and dividing by torso length removes position and zoom. Additionally, it results in the angles from the 3D landmarks being less dependent on the camera angle than angles measured in the image.
+
 
 ** (Dec 9th update, Arnav) A shallow MLP on a flattened window.** Each frame is only 52 numbers (DINOv2 uses 384), so a small model is enough for 639 training videos. Flattening the window in time order keeps the motion that mean pooling throws away, without needing a recurrent network. The training is also extremely fast, as it trains in only a minute (or even less) on a CPU. We use the same 3.2 second window as the GRU so the two approaches can be compared fairly. Mirroring, speed changes, and noise make the training data more varied, which allows the model to handle people/subjects facing the other direction or exercising at different rep speeds (accounting for both faster and slower reps).
 
@@ -208,6 +209,7 @@ The validation set has 112 videos, so one video adds about 0.9%.
 | Logistic regression, mean pooling | 100.0% | 1.000 | 87.5% | 0.873 | — |
 | **Logistic regression, mean + std pooling** | 99.4% | 0.994 | 91.1% | 0.911 | 84.5% |
 | **GRU** | 100.0% | 1.000 | **92.0%** | **0.919** | **88.7%** |
+| **MediaPipe + MLP** | 94.1% | 0.943 | 90.2% | 0.910 | 82.0% |
 
 **F1 per class (Validation):**
 
@@ -215,6 +217,7 @@ The validation set has 112 videos, so one video adds about 0.9%.
 |---|---|---|---|---|---|---|---|
 | Logistic regression (mean + std) | 0.81 | 0.89 | 0.97 | 1.00 | 0.92 | 0.89 | 0.89 |
 | GRU | 0.92 | 0.86 | 0.97 | 0.90 | 0.97 | 0.94 | 0.87 |
+| MediaPipe + MLP | 0.77 | 0.87 | 0.97 | 1.00 | 1.00 | 0.80 | 0.97 |
 
 **Confusion matrices (Validation), rows: true class, columns: predicted:**
 
@@ -223,6 +226,14 @@ The validation set has 112 videos, so one video adds about 0.9%.
 | ![LR validation confusion matrix](figures/cm_baseline_validation.png) | ![GRU validation confusion matrix](figures/cm_gru_validation.png) |
 
 **Confusion matrices (Training)**: [logistic regression](figures/cm_baseline_train.png), [GRU](figures/cm_gru_train.png).
+
+**MediaPipe + MLP (Validation) (Dec 9th update, Arnav):**
+
+<img src="figures/cm_pose_mlp_validation.png" width="450">
+
+Confusion matrices: [training](figures/cm_pose_mlp_train.png), [test](figures/cm_pose_mlp_test.png). Training curves: [pose_mlp_training.png](figures/pose_mlp_training.png).
+
+**Test split (135 videos, evaluated once for MediaPipe + MLP):** accuracy 83.7%, macro-F1 0.836, window accuracy 79.5%.
 
 ## Commentary on Observed Performance
 **Overfitting on both models:** Training accuracy is 99.4–100% among all 3 models, but validation accuracy is 87.5–92%. The models are memorizing the details of the training videos, such as the background, lighting, camera angle, etc..., which may not be consistent on never before seen videos. We try to mitigate overfitting through early-stopping, keeping the weights from the best validation epoch. I don't believe overfitting to be too much of a concern because validation accuracy is still high (91–92% vs. 14% for random guessing), but of course, can still be improved with more training videos.
