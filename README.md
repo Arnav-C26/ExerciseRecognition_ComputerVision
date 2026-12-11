@@ -322,9 +322,38 @@ Without a bar, a pull-up is just standing with arms overhead, which looks like t
 
 
 Otherwise, the rest of the confidences were strong.
-Overall, this is probably because the model relies partly on the scene (equipment, background, camera angle) and not just body motion. If I used real equipment and a camera at body height the confidence would probably be higher. Also, the number of trials (14) is low, which may overstate the accuracy. Nonetheless, we believe the model holds up well on unseen data.
+Overall, this is probably because the model relies partly on the scene (equipment, background, camera angle) and not just body motion. If I used real equipment and a camera at body height the confidence would probably be higher. Also, the number of trials (14) is low, which may overstate the accuracy. Nonetheless, we believe the model holds up well on unseen data. 
+
+## Live webcam app with two selectable models (Arnav)
+
+The webcam app (`src/live_app.py`) has two ways to choose the model: a command-line option when the tool starts and a model button in the window that switches while the app is running.
+
+| Model | Input |
+|---|---|
+| DINOv2 + GRU | DINOv2 image embeddings of the last 32 frames | 
+| MediaPipe + MLP | MediaPipe body keypoints and joint angles of the last 3.2 seconds |
+
+**How to run it:**
+
+```bash
+python src/live_app.py --models gru,mlp        # both models, click the model button to switch
+python src/live_app.py --model mlp             # start it on the MediaPipe + MLP model
+python src/live_app.py --camera 1              # use another camera if the window says "waiting for the camera"
+```
+
+The MediaPipe + MLP model needs `models/pose_mlp.joblib`, which the two training commands in "Retraining from scratch" (Part 4) create. On macOS, the first run asks for camera permission for the program to run it (Terminal or VS Code).
+
+**What the window shows:** the camera image with an optional skeleton overlay, the predicted exercise with its confidence, a probability bar for each of the 7 exercises, the predictions of the last 10 seconds, and buttons to switch the model, toggle the skeleton overlay on/off, mirror the view, reset, and quit. The MediaPipe + MLP model says "No person detected" when MediaPipe cannot find a body, instead of guessing. Switching models clears the frames collected so far, meaning that the new model starts with a fresh window.
+
+**Demo:** [webcam_demo.mov](figures/webcam_demo.mov) shows the app on a MacBook Air webcam (demo recorded via an iPhone), where we test both models real-time on exercises such as front raises, pull-ups, and jumping jacks.
+
+**What we saw:** I initially tested the live app on the MediaPipe + MLP approach. The first exercise I performed was front raises, which the model picked up on quickly, consistently classifying it accurately with confidence values between 90% and 100% for all three reps that I did. However, when I started doing pull-ups in the air (meaning that I didn't actually have a pull-up bar or any equipment), the model took a bit of time to recognize it. I noticed that in the exercise classification bars on the right side of the screen, the confidence of the front raise class quickly declined from the high 90s to roughly 44%, before the model classified my exercise as a pull up. I performed four repetitions of air pull-ups, where the model consistently classified it with a confidence value fluctuating between 80% and 95%. I switched the model to the DINOv2 + GRU option and performed two reps of jumping jacks, which the model quickly identified correctly, though it only had a confidence value that ranged between 50 and 65% throughout the two reps. 
+
+**How the MLP was evaluated:** The MLP's measured results are the Part 4 numbers on the RepCount splits (validation 90.2% accuracy and test split 83.7%). Those videos were never used to choose any setting except the validation split, which was used to pick the best epoch. The live demo above shows that both models run live and can be switched, but not how accurate the MLP is. We did not repeat Michael's trial test for the MLP.
+
+**Limits:** The webcam looks much different than the gym videos that the models were trained on since it's most likely closer to the subject and contains different lighting and angles. Michael's analysis above shows that DINOv2 + GRU partly relies on the scene it sees (equipment, background, camera height). The MediaPipe + MLP model sees only the skeleton. Although it shouldn't depend on the scene, it needs the whole body in the picture, and each prediction needs about 3 seconds of movement before it appears. Additionally, in the demo, we tested the live app in an apartment room without any equipment, meaning that we were performing our theoretical exercise form rather than what our form actually looks like when doing an exercise. This could lead the models to have a harder time classifying an exercise since there might be some form deviations. 
 
 ## Team Member Contributions
 
 - **Michael Bai:** Tested the live app on himself, performing each of the 7 exercises twice (14 trials) and recording the predictions and confidences. He computed the test metrics, compared them to the validation metrics, and wrote the sections "Test Dataset", "Test Results", "Performance on the Test Set".
-- ** Arnav Cherukuthota: ** As discussed with Professor Czajka, I reworked part 4 (the MediaPipe and MLP) and have also updated the live webcam app as my portion for part 5. The live webcam app now allows users to toggle between two options: DINOv2 + GRU and MediaPipe + MLP. I tested the tool on myself performing pull-ups, front raises, and jumping jacks. I uploaded the demo video to figures as "webcam_demo.mov"!
+- ** Arnav Cherukuthota: ** As discussed with Professor Czajka, I reworked part 4 (the MediaPipe and MLP) and have also updated the live webcam app as my portion for Part 5. The live webcam app now allows users to toggle between two options: DINOv2 + GRU and MediaPipe + MLP. I tested the tool on myself performing pull-ups, front raises, and jumping jacks. I uploaded the demo video to figures as "webcam_demo.mov" and wrote about my tool (after Michael's portions) in the ReadMe, starting from the "## Live webcam app with two selectable models" portion. 
